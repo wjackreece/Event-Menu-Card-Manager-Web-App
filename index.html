@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Night in Positano 2026 – Menu Manager</title>
+<style>
+:root{--gold:#b8963e;--dark:#1a1a2e;--border:#ddd;--bg:#f5f0e8;--text:#2c2c2c;--tag-vegan:#4a7c59;--tag-veg:#6b8e23;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Georgia',serif;background:var(--bg);color:var(--text);font-size:14px;}
+header{background:var(--dark);color:#fff;text-align:center;padding:18px 12px 12px;}
+header h1{font-size:1.5rem;letter-spacing:2px;color:var(--gold);}
+header p{font-size:0.78rem;opacity:0.7;margin-top:4px;letter-spacing:1px;}
+.tabs{display:flex;background:#111;overflow-x:auto;}
+.tab-btn{flex:1;min-width:100px;padding:10px 6px;background:none;border:none;color:#aaa;font-size:0.72rem;letter-spacing:1px;cursor:pointer;text-transform:uppercase;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);}
+.tab-panel{display:none;padding:14px;}
+.tab-panel.active{display:block;}
+.ref-table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:0.78rem;background:#fff;}
+th{background:var(--dark);color:var(--gold);padding:8px 6px;text-align:left;font-weight:normal;letter-spacing:1px;}
+td{padding:7px 6px;border-bottom:1px solid #eee;vertical-align:top;}
+tr:hover td{background:#faf6ee;}
+.tag{display:inline-block;padding:2px 7px;border-radius:10px;font-size:0.68rem;font-weight:bold;margin:1px 2px 1px 0;white-space:nowrap;}
+.tag-vegan{background:#e6f2ea;color:var(--tag-vegan);}
+.tag-veg{background:#eef4e0;color:var(--tag-veg);}
+.tag-allergy{background:#fff0e0;color:#c0622a;}
+.tag-section{background:#e8eaf6;color:#3949ab;}
+.section-label{font-size:0.68rem;text-transform:uppercase;letter-spacing:2px;color:var(--gold);margin:16px 0 6px;border-bottom:1px solid var(--gold);padding-bottom:3px;}
+.item-row{display:flex;align-items:flex-start;gap:10px;background:#fff;border:1px solid var(--border);border-radius:6px;padding:9px 10px;margin-bottom:6px;}
+.item-row input[type=checkbox]{margin-top:3px;accent-color:var(--gold);width:16px;height:16px;flex-shrink:0;cursor:pointer;}
+.item-info{flex:1;}
+.item-name{font-size:0.92rem;font-weight:bold;}
+.item-desc{font-size:0.75rem;color:#666;margin-top:2px;}
+.item-tags{margin-top:4px;}
+.edit-btn{background:none;border:1px solid var(--gold);color:var(--gold);border-radius:4px;font-size:0.68rem;padding:3px 8px;cursor:pointer;white-space:nowrap;}
+.edit-area{display:none;margin-top:8px;}
+.edit-area.open{display:block;}
+.edit-area input{width:100%;border:1px solid #ccc;border-radius:4px;padding:5px 8px;font-size:0.8rem;font-family:inherit;margin-top:4px;}
+.edit-area label{font-size:0.75rem;color:#555;}
+.save-btn{margin-top:6px;background:var(--gold);color:#fff;border:none;border-radius:4px;padding:5px 14px;font-size:0.78rem;cursor:pointer;}
+.ctrl-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+.ctrl-bar button{padding:7px 14px;border-radius:5px;border:none;font-size:0.78rem;cursor:pointer;font-family:inherit;}
+.btn-select-all{background:var(--dark);color:#fff;}
+.btn-deselect{background:#888;color:#fff;}
+.btn-print-main{background:var(--gold);color:#fff;font-size:0.85rem;padding:8px 20px;margin-left:auto;}
+.sel-count{font-size:0.78rem;color:#666;}
+.preview-card{background:#fff;border:1px solid var(--border);border-radius:6px;padding:8px 12px;margin-bottom:6px;}
+.preview-card h4{font-size:0.9rem;}
+.preview-card p{font-size:0.75rem;color:#666;margin-top:2px;}
+
+/* screen card preview */
+.screen-card-wrap{display:flex;flex-wrap:wrap;gap:10px;padding:4px;}
+.screen-card{width:252px;height:144px;border:1px solid var(--border);border-radius:4px;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px 10px 8px;box-shadow:0 1px 4px rgba(0,0,0,.08);position:relative;overflow:hidden;}
+.screen-card .cn{font-size:12px;font-weight:bold;line-height:1.2;margin-bottom:3px;}
+.screen-card .cd{font-size:9px;color:#666;margin-bottom:4px;line-height:1.3;}
+.screen-card .ct{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;}
+.screen-card .ctg{font-size:7px;padding:1px 5px;border-radius:8px;font-weight:bold;}
+.screen-card .ctg.v{background:#e6f2ea;color:#4a7c59;}
+.screen-card .ctg.vg{background:#eef4e0;color:#6b8e23;}
+.screen-card .ctg.a{background:#fff0e0;color:#c0622a;}
+.screen-card .cdiv{width:40px;height:1px;background:var(--gold);margin:0 auto 4px;}
+.screen-card .griffin-wrap{position:absolute;bottom:5px;right:6px;opacity:0.18;width:30px;height:30px;}
+
+/* print */
+#print-view{display:none;}
+@media print{
+  body,html{margin:0;padding:0;background:#fff;}
+  header,.tabs,.tab-panel,.no-print{display:none !important;}
+  #print-view{display:block !important;}
+  #print-view{width:8.5in;padding:0;margin:0;}
+  .avery-sheet{width:8.5in;height:11in;padding-top:0.5in;padding-left:0.75in;page-break-after:always;display:grid;grid-template-columns:3.5in 3.5in;grid-template-rows:repeat(5,2in);column-gap:0.25in;row-gap:0in;}
+  .menu-card{width:3.5in;height:2in;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0.1in 0.45in 0.1in 0.15in;border:1px dashed #ccc;page-break-inside:avoid;position:relative;}
+  .card-divider{width:0.55in;height:0.6pt;background:#b8963e;margin:0 auto 4pt;}
+  .card-name{font-size:12pt;font-weight:bold;font-family:'Georgia',serif;line-height:1.2;margin-bottom:3pt;}
+  .card-desc{font-size:7.5pt;color:#555;line-height:1.35;margin-bottom:5pt;}
+  .card-tags{display:flex;flex-wrap:wrap;gap:2pt;justify-content:center;}
+  .card-tag{font-size:6pt;padding:1pt 5pt;border-radius:6pt;font-weight:bold;}
+  .card-tag-vegan{background:#e6f2ea;color:#4a7c59;}
+  .card-tag-veg{background:#eef4e0;color:#6b8e23;}
+  .card-tag-allergy{background:#fff0e0;color:#c0622a;}
+  .griffin-print{position:absolute;bottom:6pt;right:6pt;width:36pt;height:36pt;opacity:0.22;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✦ A Night in Positano 2026 ✦</h1>
+  <p>Menu Card Manager — Avery 8371 (3.5" × 2")</p>
+</header>
+
+<!-- Griffin SVG definition (reused via <use>) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="griffin" viewBox="0 0 200 200">
+    <!-- Body -->
+    <ellipse cx="105" cy="148" rx="42" ry="34" fill="#000"/>
+    <!-- Haunches / rear -->
+    <ellipse cx="130" cy="155" rx="28" ry="22" fill="#000"/>
+    <!-- Chest / neck base -->
+    <ellipse cx="82" cy="130" rx="22" ry="28" fill="#000"/>
+    <!-- Head -->
+    <ellipse cx="72" cy="95" rx="18" ry="16" fill="#000" transform="rotate(-10,72,95)"/>
+    <!-- Beak -->
+    <polygon points="56,90 42,85 58,98" fill="#000"/>
+    <!-- Ear tuft -->
+    <polygon points="76,80 82,68 86,82" fill="#000"/>
+    <!-- Neck -->
+    <polygon points="68,108 90,108 88,125 66,128" fill="#000"/>
+    <!-- Breast feathers texture -->
+    <ellipse cx="80" cy="118" rx="14" ry="10" fill="#000"/>
+    <!-- Tail -->
+    <path d="M148,145 Q175,135 180,118 Q182,108 175,105 Q170,103 168,112 Q164,125 148,132 Z" fill="#000"/>
+    <!-- Tail tuft -->
+    <ellipse cx="176" cy="105" rx="7" ry="5" fill="#000" transform="rotate(-30,176,105)"/>
+    <!-- Left wing (folded, behind body) -->
+    <path d="M88,105 Q60,70 30,55 Q18,50 20,60 Q22,68 40,72 Q62,78 80,100 Z" fill="#000"/>
+    <!-- Right wing (spread, dominant) -->
+    <path d="M95,100 Q110,60 150,30 Q170,18 178,25 Q182,32 168,42 Q148,55 130,72 Q112,88 100,108 Z" fill="#000"/>
+    <!-- Wing feather tips -->
+    <path d="M150,30 Q158,20 165,28 M162,24 Q172,15 176,25 M140,36 Q146,22 155,28" stroke="#000" stroke-width="3" fill="none"/>
+    <!-- Front legs / talons -->
+    <rect x="70" y="155" width="10" height="22" rx="3" fill="#000"/>
+    <rect x="84" y="158" width="9" height="19" rx="3" fill="#000"/>
+    <!-- Talons -->
+    <path d="M68,176 Q62,182 60,178 M72,177 Q70,184 66,182 M76,176 Q76,183 72,183 M82,177 Q84,184 80,184" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M83,176 Q77,182 75,178 M87,177 Q85,184 81,182 M91,176 Q91,183 87,183" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- Feather detail on chest -->
+    <path d="M72,110 Q80,105 88,110 M70,118 Q80,112 90,118 M72,126 Q80,120 88,126" stroke="#222" stroke-width="1" fill="none" opacity="0.3"/>
+  </symbol>
+</svg>
+
+<div class="tabs no-print">
+  <button class="tab-btn active" onclick="showTab('ref')">📋 Reference</button>
+  <button class="tab-btn" onclick="showTab('builder')">☑️ Select Cards</button>
+  <button class="tab-btn" onclick="showTab('preview')">👁 Card Preview</button>
+</div>
+
+<!-- REFERENCE -->
+<div id="tab-ref" class="tab-panel active no-print">
+  <div style="margin-bottom:10px;">
+    <input id="refSearch" type="text" placeholder="🔍  Search items, allergens, diet…"
+      style="width:100%;padding:8px 12px;border:1px solid #ccc;border-radius:6px;font-size:0.82rem;font-family:inherit;"
+      oninput="filterRef()">
+  </div>
+  <div class="ref-table-wrap">
+    <table><thead><tr><th>Item</th><th>Section</th><th>Diet</th><th>Contains</th></tr></thead>
+    <tbody id="refBody"></tbody></table>
+  </div>
+</div>
+
+<!-- BUILDER -->
+<div id="tab-builder" class="tab-panel no-print">
+  <div class="ctrl-bar">
+    <button class="ctrl-bar btn-select-all" onclick="selectAll(true)">Select All</button>
+    <button class="ctrl-bar btn-deselect" onclick="selectAll(false)">Deselect All</button>
+    <span class="sel-count" id="selCount"></span>
+    <button class="ctrl-bar btn-print-main" onclick="doPrint()">🖨 Print Cards</button>
+  </div>
+  <p style="font-size:0.75rem;color:#888;margin-bottom:10px;">Each checked item prints as its own Avery 8371 card (3.5" × 2"), 10 per sheet.</p>
+  <div id="builderContent"></div>
+</div>
+
+<!-- PREVIEW -->
+<div id="tab-preview" class="tab-panel no-print">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <span style="font-size:0.78rem;color:#666;">Card preview — actual print size: 3.5" × 2"</span>
+    <button class="ctrl-bar btn-print-main no-print" onclick="doPrint()">🖨 Print Cards</button>
+  </div>
+  <div id="previewContent"></div>
+</div>
+
+<!-- PRINT OUTPUT -->
+<div id="print-view"></div>
+
+<script>
+const SECTIONS=["Breads & Accompaniments","Salads","Pasta","Antipasti / Charcuterie","Entrées","Sides","Desserts","Ice Cream & Toppings"];
+
+let menuData=[
+  {id:1,name:"Herb Focaccia",section:"Breads & Accompaniments",desc:"",diet:"Vegan",contains:"Soy, Gluten"},
+  {id:2,name:"Garlic Knots",section:"Breads & Accompaniments",desc:"",diet:"Vegetarian",contains:"Dairy, Egg, Soy, Gluten"},
+  {id:3,name:"Fontina & Olive",section:"Breads & Accompaniments",desc:"",diet:"Vegetarian",contains:"Dairy, Gluten"},
+  {id:4,name:"Focaccia Croutons",section:"Breads & Accompaniments",desc:"",diet:"",contains:"Gluten"},
+  {id:5,name:"Barolo Dressing",section:"Breads & Accompaniments",desc:"",diet:"Vegan",contains:"Soy"},
+  {id:6,name:"Market Greens Salad",section:"Salads",desc:"Romaine, Spinach, Radicchio, Arugula",diet:"Vegan",contains:"Gluten"},
+  {id:7,name:"Panzanella Salad",section:"Salads",desc:"Capicola, Tomatoes, Cucumber, Asiago, Aged Balsamic",diet:"",contains:"Pork, Dairy, Gluten"},
+  {id:8,name:"Orecchiette Pasta",section:"Pasta",desc:"Rock Shrimp, Crab, Green Peas, Mint Pesto",diet:"",contains:"Shellfish, Dairy, Gluten"},
+  {id:9,name:"Garganelli Pasta",section:"Pasta",desc:"San Marzano Tomato, Shaved Parmesan, Dried Chili",diet:"Vegetarian",contains:"Dairy, Gluten"},
+  {id:10,name:"Marinated Mushrooms",section:"Antipasti / Charcuterie",desc:"",diet:"Vegan",contains:""},
+  {id:11,name:"Grilled Asparagus",section:"Antipasti / Charcuterie",desc:"Shaved Parmesan & Lemon Zest",diet:"Vegetarian",contains:"Dairy"},
+  {id:12,name:"Marinated Zucchini, Squash & Eggplant",section:"Antipasti / Charcuterie",desc:"Basil Oil",diet:"Vegan",contains:"Soy"},
+  {id:13,name:"Roasted Red & Yellow Peppers",section:"Antipasti / Charcuterie",desc:"Sweet Garlic",diet:"Vegan",contains:"Soy"},
+  {id:14,name:"Citrus Marinated Olives",section:"Antipasti / Charcuterie",desc:"",diet:"Vegan",contains:""},
+  {id:15,name:"Stuffed Cherry Peppers",section:"Antipasti / Charcuterie",desc:"",diet:"Vegetarian",contains:"Dairy"},
+  {id:16,name:"Semi-Dried Tomatoes",section:"Antipasti / Charcuterie",desc:"Red & Yellow",diet:"Vegan",contains:"Soy"},
+  {id:17,name:"Sardinian Crackers",section:"Antipasti / Charcuterie",desc:"",diet:"Vegetarian",contains:"Soy, Egg"},
+  {id:18,name:"Charcuterie Display",section:"Antipasti / Charcuterie",desc:"Pecorino, Parmesan, Mozzarella, Prosciutto, Salami, Dried Apricots, Truffle Honey",diet:"",contains:"Dairy, Pork"},
+  {id:19,name:"Chicken Saltimbocca",section:"Entrées",desc:"Fresh Mozzarella, Sage, Madeira Jus",diet:"",contains:"Pork, Dairy, Soy, Gluten"},
+  {id:20,name:"Bronzini",section:"Entrées",desc:"Tomato-Olive, Capers, Olive Oil, Fresh Herbs",diet:"",contains:"Soy, Seafood"},
+  {id:21,name:"Braised Short Rib",section:"Entrées",desc:"Organic Mushroom, Cipollini Onion, Sangiovese Reduction",diet:"",contains:"Soy"},
+  {id:22,name:"Creamy Polenta",section:"Sides",desc:"Boursin",diet:"Vegetarian",contains:"Dairy"},
+  {id:23,name:"Broccolini",section:"Sides",desc:"Sautéed Garlic, Fresh Parsley",diet:"Vegan",contains:""},
+  {id:24,name:"Cannolis",section:"Desserts",desc:"Ricotta, Chestnuts, White Chocolate",diet:"Vegetarian",contains:"Nuts, Dairy, Egg, Soy, Gluten"},
+  {id:25,name:"Crostata",section:"Desserts",desc:"Frutti di Bosco",diet:"Vegetarian",contains:"Dairy, Egg, Soy, Gluten"},
+  {id:26,name:"Panna Cotta",section:"Desserts",desc:"Macedonia di Frutta",diet:"Vegetarian",contains:"Dairy"},
+  {id:27,name:"Limoncello Cheesecake",section:"Desserts",desc:"Almafi Lemon Crème",diet:"Vegetarian",contains:"Dairy, Egg, Soy, Gluten"},
+  {id:28,name:"Pasteis de Nata",section:"Desserts",desc:"Vanilla Custard",diet:"Vegetarian",contains:"Dairy, Egg, Soy, Gluten"},
+  {id:29,name:"Nitro Fresh Made Ice Cream",section:"Ice Cream & Toppings",desc:"Florida Orange, Vanilla Bean, Chocolate",diet:"",contains:""},
+  {id:30,name:"Chocolate Nibs",section:"Ice Cream & Toppings",desc:"Topping",diet:"",contains:""},
+  {id:31,name:"Sprinkles",section:"Ice Cream & Toppings",desc:"Topping",diet:"",contains:""},
+  {id:32,name:"Chocolate Pearls",section:"Ice Cream & Toppings",desc:"Topping",diet:"",contains:""},
+  {id:33,name:"Dried Raspberries",section:"Ice Cream & Toppings",desc:"Topping",diet:"",contains:""},
+];
+
+let checked={};
+menuData.forEach(i=>checked[i.id]=true);
+
+// Griffin SVG string for injection into print cards
+const griffinSVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <ellipse cx="105" cy="148" rx="42" ry="34" fill="#000"/>
+  <ellipse cx="130" cy="155" rx="28" ry="22" fill="#000"/>
+  <ellipse cx="82" cy="130" rx="22" ry="28" fill="#000"/>
+  <ellipse cx="72" cy="95" rx="18" ry="16" fill="#000" transform="rotate(-10,72,95)"/>
+  <polygon points="56,90 42,85 58,98" fill="#000"/>
+  <polygon points="76,80 82,68 86,82" fill="#000"/>
+  <polygon points="68,108 90,108 88,125 66,128" fill="#000"/>
+  <ellipse cx="80" cy="118" rx="14" ry="10" fill="#000"/>
+  <path d="M148,145 Q175,135 180,118 Q182,108 175,105 Q170,103 168,112 Q164,125 148,132 Z" fill="#000"/>
+  <ellipse cx="176" cy="105" rx="7" ry="5" fill="#000" transform="rotate(-30,176,105)"/>
+  <path d="M88,105 Q60,70 30,55 Q18,50 20,60 Q22,68 40,72 Q62,78 80,100 Z" fill="#000"/>
+  <path d="M95,100 Q110,60 150,30 Q170,18 178,25 Q182,32 168,42 Q148,55 130,72 Q112,88 100,108 Z" fill="#000"/>
+  <path d="M150,30 Q158,20 165,28 M162,24 Q172,15 176,25 M140,36 Q146,22 155,28" stroke="#000" stroke-width="3" fill="none"/>
+  <rect x="70" y="155" width="10" height="22" rx="3" fill="#000"/>
+  <rect x="84" y="158" width="9" height="19" rx="3" fill="#000"/>
+  <path d="M68,176 Q62,182 60,178 M72,177 Q70,184 66,182 M76,176 Q76,183 72,183 M82,177 Q84,184 80,184" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M83,176 Q77,182 75,178 M87,177 Q85,184 81,182 M91,176 Q91,183 87,183" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>`;
+
+function tagsHTML_screen(item){
+  let h='';
+  if(item.diet) h+=`<span class="ctg ${item.diet==='Vegan'?'v':'vg'}">${item.diet}</span>`;
+  if(item.contains) item.contains.split(',').forEach(c=>{h+=`<span class="ctg a">${c.trim()}</span>`;});
+  return h;
+}
+function tagsHTML_print(item){
+  let h='';
+  if(item.diet) h+=`<span class="card-tag ${item.diet==='Vegan'?'card-tag-vegan':'card-tag-veg'}">${item.diet}</span>`;
+  if(item.contains) item.contains.split(',').forEach(c=>{h+=`<span class="card-tag card-tag-allergy">${c.trim()}</span>`;});
+  return h;
+}
+
+function buildRef(){
+  const tb=document.getElementById('refBody');tb.innerHTML='';
+  menuData.forEach(item=>{
+    const tr=document.createElement('tr');
+    tr.dataset.search=(item.name+' '+item.section+' '+item.diet+' '+item.contains).toLowerCase();
+    tr.innerHTML=`<td><strong>${item.name}</strong>${item.desc?'<br><span style="color:#888;font-size:.72rem">'+item.desc+'</span>':''}</td>
+      <td><span class="tag tag-section">${item.section}</span></td>
+      <td>${item.diet?`<span class="tag ${item.diet==='Vegan'?'tag-vegan':'tag-veg'}">${item.diet}</span>`:'<span style="color:#bbb;font-size:.72rem">—</span>'}</td>
+      <td>${item.contains?item.contains.split(',').map(c=>`<span class="tag tag-allergy">${c.trim()}</span>`).join(''):'<span style="color:#bbb;font-size:.72rem">None</span>'}</td>`;
+    tb.appendChild(tr);
+  });
+}
+function filterRef(){
+  const q=document.getElementById('refSearch').value.toLowerCase();
+  document.querySelectorAll('#refBody tr').forEach(tr=>tr.style.display=tr.dataset.search.includes(q)?'':'none');
+}
+
+function buildBuilder(){
+  const c=document.getElementById('builderContent');c.innerHTML='';
+  SECTIONS.forEach(sec=>{
+    const items=menuData.filter(i=>i.section===sec);
+    if(!items.length) return;
+    const lbl=document.createElement('div');lbl.className='section-label';lbl.textContent=sec;c.appendChild(lbl);
+    items.forEach(item=>{
+      const row=document.createElement('div');row.className='item-row';
+      row.innerHTML=`<input type="checkbox" id="chk${item.id}" ${checked[item.id]?'checked':''} onchange="toggle(${item.id},this.checked)">
+        <div class="item-info">
+          <div class="item-name">${item.name}</div>
+          ${item.desc?`<div class="item-desc">${item.desc}</div>`:''}
+          <div class="item-tags">
+            ${item.diet?`<span class="tag ${item.diet==='Vegan'?'tag-vegan':'tag-veg'}">${item.diet}</span>`:''}
+            ${item.contains?item.contains.split(',').map(c=>`<span class="tag tag-allergy">${c.trim()}</span>`).join(''):''}
+          </div>
+          <div class="edit-area" id="edit${item.id}">
+            <label>Item Name</label><input type="text" id="eName${item.id}" value="${item.name}">
+            <label style="margin-top:6px;display:block">Description</label><input type="text" id="eDesc${item.id}" value="${item.desc}">
+            <label style="margin-top:6px;display:block">Diet (Vegan / Vegetarian / blank)</label><input type="text" id="eDiet${item.id}" value="${item.diet}">
+            <label style="margin-top:6px;display:block">Contains (comma-separated)</label><input type="text" id="eCont${item.id}" value="${item.contains}">
+            <button class="save-btn" onclick="saveEdit(${item.id})">Save</button>
+          </div>
+        </div>
+        <button class="edit-btn" onclick="toggleEdit(${item.id})">Edit</button>`;
+      c.appendChild(row);
+    });
+  });
+  updateCount();
+}
+function toggle(id,val){checked[id]=val;updateCount();buildPreview();}
+function selectAll(val){
+  menuData.forEach(i=>checked[i.id]=val);
+  document.querySelectorAll('#builderContent input[type=checkbox]').forEach(c=>c.checked=val);
+  updateCount();buildPreview();
+}
+function updateCount(){
+  const n=Object.values(checked).filter(Boolean).length;
+  document.getElementById('selCount').textContent=`${n} of ${menuData.length} cards selected`;
+}
+function toggleEdit(id){document.getElementById('edit'+id).classList.toggle('open');}
+function saveEdit(id){
+  const item=menuData.find(i=>i.id===id);
+  item.name=document.getElementById('eName'+id).value;
+  item.desc=document.getElementById('eDesc'+id).value;
+  item.diet=document.getElementById('eDiet'+id).value;
+  item.contains=document.getElementById('eCont'+id).value;
+  buildRef();buildBuilder();buildPreview();
+}
+
+function buildPreview(){
+  const c=document.getElementById('previewContent');c.innerHTML='';
+  const selected=menuData.filter(i=>checked[i.id]);
+  if(!selected.length){c.innerHTML='<p style="color:#999;text-align:center;padding:30px">No cards selected.</p>';return;}
+  SECTIONS.forEach(sec=>{
+    const items=selected.filter(i=>i.section===sec);
+    if(!items.length) return;
+    const lbl=document.createElement('div');lbl.className='section-label';lbl.textContent=sec;c.appendChild(lbl);
+    const wrap=document.createElement('div');wrap.className='screen-card-wrap';
+    items.forEach(item=>{
+      const card=document.createElement('div');card.className='screen-card';
+      card.innerHTML=`<div class="cdiv"></div>
+        <div class="cn">${item.name}</div>
+        ${item.desc?`<div class="cd">${item.desc}</div>`:''}
+        <div class="ct">${tagsHTML_screen(item)}</div>
+        <div class="griffin-wrap"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <use href="#griffin"/>
+        </svg></div>`;
+      wrap.appendChild(card);
+    });
+    c.appendChild(wrap);
+  });
+}
+
+function doPrint(){
+  const selected=menuData.filter(i=>checked[i.id]);
+  if(!selected.length){alert('No cards selected.');return;}
+  const pv=document.getElementById('print-view');pv.innerHTML='';
+  for(let s=0;s<selected.length;s+=10){
+    const sheet=document.createElement('div');sheet.className='avery-sheet';
+    const chunk=selected.slice(s,s+10);
+    for(let i=0;i<10;i++){
+      const cell=document.createElement('div');cell.className='menu-card';
+      if(i<chunk.length){
+        const item=chunk[i];
+        cell.innerHTML=`<div class="card-divider"></div>
+          <div class="card-name">${item.name}</div>
+          ${item.desc?`<div class="card-desc">${item.desc}</div>`:''}
+          <div class="card-tags">${tagsHTML_print(item)}</div>
+          <div class="griffin-print">${griffinSVG}</div>`;
+      }
+      sheet.appendChild(cell);
+    }
+    pv.appendChild(sheet);
+  }
+  pv.style.display='block';
+  window.print();
+  setTimeout(()=>{pv.style.display='none';},1500);
+}
+
+function showTab(t){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>{if(b.getAttribute('onclick').includes("'"+t+"'"))b.classList.add('active');});
+  if(t==='preview')buildPreview();
+}
+
+buildRef();buildBuilder();buildPreview();
+</script>
+</body>
+</html>
